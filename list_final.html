@@ -1,0 +1,292 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Nexus Elite | Deep Aurora</title>
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;600;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    
+    <style>
+        :root {
+            --color-1: #020617; 
+            --color-2: #10b981; 
+            --color-merge: #065f46; 
+            --danger: #f43f5e;
+            --warning: #f59e0b;
+            --bg: var(--color-1);
+            --surface: rgba(15, 23, 42, 0.8);
+            --accent: var(--color-2);
+            --text-main: #ffffff;
+            --text-dim: #94a3b8;
+            --border: rgba(16, 185, 129, 0.2);
+            --glass: rgba(2, 6, 23, 0.7);
+        }
+
+        * { margin: 0; padding: 0; box-sizing: border-box; font-family: 'Outfit', sans-serif; }
+
+        body {
+            background-color: var(--bg);
+            background-image: 
+                radial-gradient(circle at top left, var(--color-merge) 0%, transparent 40%),
+                radial-gradient(circle at bottom right, var(--color-merge) 0%, transparent 40%);
+            background-attachment: fixed;
+            color: var(--text-main);
+            min-height: 100vh;
+            padding: 2rem 1rem;
+        }
+
+        .app-shell { max-width: 800px; margin: 0 auto; transition: 0.5s ease; }
+
+        .header { text-align: center; margin-bottom: 3rem; }
+        .header h1 {
+            font-size: clamp(3rem, 10vw, 5rem);
+            font-weight: 800;
+            letter-spacing: -3px;
+            background: linear-gradient(to right, #fff, var(--color-2));
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+
+        /* --- Stats/Focus Trigger --- */
+        .focus-trigger {
+            background: var(--glass);
+            border: 1px solid var(--border);
+            padding: 1.5rem;
+            border-radius: 25px;
+            text-align: center;
+            cursor: pointer;
+            margin-bottom: 2.5rem;
+            transition: 0.3s;
+            display: flex;
+            justify-content: space-around;
+            align-items: center;
+        }
+        .focus-trigger:hover { border-color: var(--color-2); background: rgba(16, 185, 129, 0.1); }
+
+        /* --- Advanced Input --- */
+        .input-card {
+            background: var(--surface);
+            border: 1px solid var(--border);
+            padding: 20px;
+            border-radius: 30px;
+            margin-bottom: 3rem;
+            box-shadow: 0 20px 40px rgba(0,0,0,0.4);
+        }
+
+        .input-row { display: flex; gap: 10px; margin-bottom: 12px; }
+        .input-row input[type="text"] {
+            flex: 1; background: rgba(255,255,255,0.05); border: 1px solid var(--border);
+            padding: 15px; border-radius: 15px; color: white; font-size: 1.1rem; outline: none;
+        }
+
+        .meta-row { display: flex; gap: 10px; flex-wrap: wrap; }
+        .meta-row input, .meta-row select {
+            flex: 1; background: rgba(255,255,255,0.05); border: 1px solid var(--border);
+            padding: 10px; border-radius: 12px; color: var(--text-dim); outline: none;
+        }
+
+        .add-btn-full {
+            width: 100%; margin-top: 12px; padding: 15px; border-radius: 15px;
+            background: var(--color-2); color: var(--color-1); border: none;
+            font-weight: 800; font-size: 1rem; cursor: pointer; transition: 0.3s;
+        }
+        .add-btn-full:hover { letter-spacing: 2px; opacity: 0.9; }
+
+        /* --- Task Cards --- */
+        .task-card {
+            background: var(--glass);
+            border: 1px solid var(--border);
+            margin-bottom: 1rem;
+            padding: 1.5rem;
+            border-radius: 25px;
+            display: flex;
+            align-items: center;
+            gap: 20px;
+            position: relative;
+        }
+
+        .priority-indicator {
+            position: absolute; left: 0; top: 25%; bottom: 25%; width: 4px; border-radius: 0 4px 4px 0;
+        }
+        .p-High { background: var(--danger); box-shadow: 0 0 10px var(--danger); }
+        .p-Medium { background: var(--warning); }
+        .p-Low { background: var(--color-2); }
+
+        .check-btn {
+            width: 32px; height: 32px; border: 2px solid var(--color-2);
+            border-radius: 10px; cursor: pointer; display: flex; align-items: center; justify-content: center;
+        }
+        .task-card.completed .check-btn { background: var(--color-2); }
+        .task-info h3 { font-size: 1.3rem; font-weight: 600; margin-bottom: 4px; }
+        .task-card.completed h3 { text-decoration: line-through; opacity: 0.3; }
+
+        .deadline-tag {
+            font-size: 0.75rem; color: var(--text-dim); display: flex; align-items: center; gap: 5px;
+        }
+
+        /* --- FOCUS MODE MODAL (New Feature) --- */
+        .focus-modal {
+            position: fixed; inset: 0; background: var(--color-1); z-index: 2000;
+            display: none; flex-direction: column; align-items: center; justify-content: center;
+            padding: 2rem; text-align: center;
+        }
+        .focus-modal.active { display: flex; }
+        .focus-box {
+            background: var(--glass); border: 2px solid var(--color-2);
+            padding: 3rem; border-radius: 40px; max-width: 500px; width: 100%;
+            box-shadow: 0 0 50px rgba(16, 185, 129, 0.2);
+        }
+
+        .close-focus {
+            margin-top: 2rem; background: transparent; border: 1px solid var(--border);
+            color: var(--text-dim); padding: 10px 20px; border-radius: 100px; cursor: pointer;
+        }
+    </style>
+</head>
+<body>
+
+    <div class="app-shell" id="mainShell">
+        <header class="header">
+            <h1>Elite Flow.</h1>
+            <p style="color: var(--color-2); font-weight: 600; letter-spacing: 2px; font-size: 0.8rem;">MISSION CONTROL</p>
+        </header>
+
+        <div class="focus-trigger" onclick="launchFocus()">
+            <div>
+                <span id="stat-pending" style="font-size: 2rem; font-weight: 800; color: var(--color-2);">0</span>
+                <p style="font-size: 0.7rem; color: var(--text-dim);">ACTIVE MISSIONS</p>
+            </div>
+            <div style="height: 40px; width: 1px; background: var(--border);"></div>
+            <div>
+                <p style="font-weight: 800; color: #fff;">LAUNCH FOCUS</p>
+                <p style="font-size: 0.6rem; color: var(--color-2);">TARGET TOP PRIORITY</p>
+            </div>
+        </div>
+
+        <div class="input-card">
+            <div class="input-row">
+                <input type="text" id="taskInput" placeholder="Mission Objective...">
+            </div>
+            <div class="meta-row">
+                <input type="date" id="taskDate">
+                <select id="taskPriority">
+                    <option value="High">Priority: High</option>
+                    <option value="Medium" selected>Priority: Mid</option>
+                    <option value="Low">Priority: Low</option>
+                </select>
+            </div>
+            <button class="add-btn-full" onclick="addTask()">INITIALIZE TASK</button>
+        </div>
+
+        <div id="taskList"></div>
+    </div>
+
+    <div class="focus-modal" id="focusModal">
+        <div class="focus-box">
+            <p style="color: var(--color-2); letter-spacing: 3px; font-weight: 600; margin-bottom: 1rem;">CURRENT FOCUS</p>
+            <h2 id="focusTitle" style="font-size: 2.5rem; margin-bottom: 1rem;">No Active Tasks</h2>
+            <p id="focusMeta" style="color: var(--text-dim); margin-bottom: 2rem;"></p>
+            <button class="add-btn-full" onclick="completeFocusTask()">MARK AS ACHIEVED</button>
+        </div>
+        <button class="close-focus" onclick="closeFocus()">ABORT FOCUS MODE</button>
+    </div>
+
+    <script>
+        let tasks = JSON.parse(localStorage.getItem('elite_v2_tasks')) || [];
+        let currentFocusId = null;
+
+        function addTask() {
+            const input = document.getElementById('taskInput');
+            const date = document.getElementById('taskDate');
+            const priority = document.getElementById('taskPriority');
+
+            if (!input.value.trim()) return;
+
+            const newTask = {
+                id: Date.now(),
+                text: input.value,
+                date: date.value || 'No Deadline',
+                priority: priority.value,
+                completed: false
+            };
+
+            tasks.unshift(newTask);
+            input.value = '';
+            updateUI();
+        }
+
+        function toggleTask(id) {
+            tasks = tasks.map(t => t.id === id ? {...t, completed: !t.completed} : t);
+            updateUI();
+        }
+
+        function deleteTask(id) {
+            tasks = tasks.filter(t => t.id !== id);
+            updateUI();
+        }
+
+        function launchFocus() {
+            // Find the highest priority task that isn't completed
+            const activeTasks = tasks.filter(t => !t.completed);
+            if(activeTasks.length === 0) {
+                alert("All missions complete, Commander.");
+                return;
+            }
+
+            // Sort by Priority (High > Medium > Low)
+            const sorted = activeTasks.sort((a, b) => {
+                const pMap = { 'High': 3, 'Medium': 2, 'Low': 1 };
+                return pMap[b.priority] - pMap[a.priority];
+            });
+
+            const topTask = sorted[0];
+            currentFocusId = topTask.id;
+            
+            document.getElementById('focusTitle').innerText = topTask.text;
+            document.getElementById('focusMeta').innerText = `Priority: ${topTask.priority} | Due: ${topTask.date}`;
+            document.getElementById('focusModal').classList.add('active');
+        }
+
+        function completeFocusTask() {
+            toggleTask(currentFocusId);
+            closeFocus();
+        }
+
+        function closeFocus() {
+            document.getElementById('focusModal').classList.remove('active');
+        }
+
+        function updateUI() {
+            localStorage.setItem('elite_v2_tasks', JSON.stringify(tasks));
+            const list = document.getElementById('taskList');
+            list.innerHTML = '';
+
+            tasks.forEach(t => {
+                const card = document.createElement('div');
+                card.className = `task-card ${t.completed ? 'completed' : ''}`;
+                card.innerHTML = `
+                    <div class="priority-indicator p-${t.priority}"></div>
+                    <div class="check-btn" onclick="toggleTask(${t.id})">
+                        ${t.completed ? '<i class="fas fa-check" style="font-size: 12px; color: var(--color-1)"></i>' : ''}
+                    </div>
+                    <div class="task-info">
+                        <h3>${t.text}</h3>
+                        <div class="deadline-tag">
+                            <span style="color: ${t.priority === 'High' ? 'var(--danger)' : 'var(--color-2)'}">${t.priority.toUpperCase()}</span>
+                            <span>•</span>
+                            <i class="far fa-calendar-alt"></i> ${t.date}
+                        </div>
+                    </div>
+                    <button style="margin-left:auto; background:none; border:none; color:var(--text-dim); cursor:pointer;" onclick="deleteTask(${t.id})"><i class="far fa-trash-alt"></i></button>
+                `;
+                list.appendChild(card);
+            });
+
+            document.getElementById('stat-pending').innerText = tasks.filter(t => !t.completed).length;
+        }
+
+        updateUI();
+    </script>
+</body>
+</html>
